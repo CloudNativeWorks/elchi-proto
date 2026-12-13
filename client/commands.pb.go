@@ -56,6 +56,14 @@ const (
 	// SHIELD_CRS — elchi-shield OWASP CRS bundle download/listing on the edge
 	// (versioned like ENVOY_VERSION: GET_VERSIONS / SET_VERSION)
 	CommandType_SHIELD_CRS CommandType = 86
+	// COMPONENT_CONFIG — the process config files of the agent, elchi-shield and
+	// elchi-ai-gateway: read masked, patch in place, restart, put back on failure
+	// (component_config.proto)
+	CommandType_COMPONENT_CONFIG CommandType = 87
+	// COMPONENT_UPDATE — install or reset the binary of the agent, elchi-shield
+	// or elchi-ai-gateway through the box's own installer, on Elchi OS and plain
+	// Linux (component_update.proto)
+	CommandType_COMPONENT_UPDATE CommandType = 88
 	// APPLIANCE — the appliance OS itself (Elchi OS 0.5.0+): status, exports,
 	// compliance. The 90s are the appliance-OS group.
 	CommandType_APPLIANCE CommandType = 91
@@ -85,6 +93,8 @@ var (
 		84:  "SHIELD",
 		85:  "AI_GATEWAY",
 		86:  "SHIELD_CRS",
+		87:  "COMPONENT_CONFIG",
+		88:  "COMPONENT_UPDATE",
 		91:  "APPLIANCE",
 		101: "HA",
 	}
@@ -108,6 +118,8 @@ var (
 		"SHIELD":           84,
 		"AI_GATEWAY":       85,
 		"SHIELD_CRS":       86,
+		"COMPONENT_CONFIG": 87,
+		"COMPONENT_UPDATE": 88,
 		"APPLIANCE":        91,
 		"HA":               101,
 	}
@@ -144,7 +156,7 @@ var File_client_commands_proto protoreflect.FileDescriptor
 
 const file_client_commands_proto_rawDesc = "" +
 	"\n" +
-	"\x15client/commands.proto\x12\x06client*\xc1\x02\n" +
+	"\x15client/commands.proto\x12\x06client*\xed\x02\n" +
 	"\vCommandType\x12\v\n" +
 	"\aUNKNOWN\x10\x00\x12\n" +
 	"\n" +
@@ -168,7 +180,9 @@ const file_client_commands_proto_rawDesc = "" +
 	"\n" +
 	"AI_GATEWAY\x10U\x12\x0e\n" +
 	"\n" +
-	"SHIELD_CRS\x10V\x12\r\n" +
+	"SHIELD_CRS\x10V\x12\x14\n" +
+	"\x10COMPONENT_CONFIG\x10W\x12\x14\n" +
+	"\x10COMPONENT_UPDATE\x10X\x12\r\n" +
 	"\tAPPLIANCE\x10[\x12\x06\n" +
 	"\x02HA\x10eB0Z.github.com/CloudNativeWorks/elchi-proto/clientb\x06proto3"
 

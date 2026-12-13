@@ -1637,14 +1637,15 @@ const file_client_request_proto_rawDesc = "" +
 	"\rRequestShield\x12,\n" +
 	"\x06config\x18\x01 \x01(\v2\x14.client.ShieldConfigR\x06config\"C\n" +
 	"\x10RequestAIGateway\x12/\n" +
-	"\x06config\x18\x01 \x01(\v2\x17.client.AIGatewayConfigR\x06config\"\xb0\x01\n" +
+	"\x06config\x18\x01 \x01(\v2\x17.client.AIGatewayConfigR\x06config\"\xc8\x01\n" +
 	"\x10RequestAppliance\x121\n" +
 	"\x04kind\x18\x01 \x01(\x0e2\x1d.client.ApplianceArtifactKindR\x04kind\x12\x1f\n" +
 	"\vartifact_id\x18\x02 \x01(\tR\n" +
 	"artifactId\x12\x16\n" +
 	"\x06offset\x18\x03 \x01(\x04R\x06offset\x12\x16\n" +
 	"\x06length\x18\x04 \x01(\rR\x06length\x12\x18\n" +
-	"\arefresh\x18\x05 \x01(\bR\arefresh*E\n" +
+	"\arefresh\x18\x05 \x01(\bR\arefreshJ\x04\b\x06\x10\aJ\x04\b\a\x10\bJ\x04\b\b\x10\tJ\x04\b\t\x10\n" +
+	"*E\n" +
 	"\aLogType\x12\x10\n" +
 	"\fLOG_TYPE_ALL\x10\x00\x12\x13\n" +
 	"\x0fLOG_TYPE_SYSTEM\x10\x01\x12\x13\n" +

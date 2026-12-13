@@ -1,0 +1,81 @@
+syntax = "proto3";
+
+package client;
+
+option go_package = "github.com/CloudNativeWorks/elchi-proto/client";
+
+// COMPONENT_CONFIG: the process config files of the agent and its sidecars,
+// edited from the control plane:
+//   agent       /etc/elchi/config.yaml
+//   shield      /etc/elchi/elchi-shield/config.yaml
+//   ai-gateway  /etc/elchi/elchi-ai-gateway/config.yaml
+// They are read once when the process starts, so an applied change restarts
+// it; the agent checks the result and puts the previous file back when the
+// process does not come up (the agent's own file: when it cannot register
+// again within the deadline). The keys and their rules are the Go package
+// github.com/CloudNativeWorks/elchi-proto/componentconfig, shared by both
+// sides. Credentials never leave the box: a read masks them.
+enum ConfigComponent {
+  CONFIG_COMPONENT_UNSPECIFIED = 0;
+  CONFIG_COMPONENT_AGENT = 1;
+  CONFIG_COMPONENT_SHIELD = 2;
+  CONFIG_COMPONENT_AI_GATEWAY = 3;
+}
+
+// ConfigPatch sets or removes one key. `path` is the dotted key of the file
+// ("audit.clickhouse_dsn"); `value_json` is its value as JSON (a string,
+// number, boolean, list or object); `remove` deletes the key instead.
+message ConfigPatch {
+  string path = 1;
+  string value_json = 2;
+  bool remove = 3;
+}
+
+// RequestComponentConfig: GET_COMPONENT_CONFIG reads `component`;
+// UPDATE_COMPONENT_CONFIG applies `patches` (keys not named stay as they are,
+// comments included) and records `version`; GET_COMPONENT_CONFIG_RESULT reads
+// the outcome of the agent's own last update, which only the restarted agent
+// can know.
+message RequestComponentConfig {
+  ConfigComponent component = 1;
+  repeated ConfigPatch patches = 2;
+  // The control plane's version of the patch set, reported back as
+  // applied_version once applied; an update with the version already applied
+  // changes nothing.
+  string version = 3;
+  // Validate and report, write nothing.
+  bool dry_run = 4;
+}
+
+// ConfigValue is one schema key as the box has it.
+message ConfigValue {
+  string path = 1;
+  string value_json = 2;     // a credential is the redaction sentinel
+  bool secret = 3;
+  bool set = 4;              // the key is in the file
+  // Where a value the file does not decide comes from: "env:NAME" or
+  // "flag:--name" (they win over the file). Empty: the file decides.
+  string overridden_by = 5;
+}
+
+message ResponseComponentConfig {
+  bool success = 1;
+  string error = 2;
+  ConfigComponent component = 3;
+  bool installed = 4;               // the component is on this box
+  // A digest of the file as it is now, keyed per box (HMAC-SHA256 with a key
+  // that never leaves the agent): it moves when the file does, and cannot be
+  // used to guess a password in it.
+  string file_digest = 5;
+  string applied_version = 6;       // the last version applied from the control plane ("" none)
+  bool changed = 7;                 // the file was written
+  bool restarted = 8;
+  bool rolled_back = 9;             // the new file failed; the previous one is back
+  repeated string complaints = 10;  // it started, but something it names did not open (a sink)
+  repeated ConfigValue values = 11; // every schema key
+  string masked_yaml = 12;          // the whole file, credentials masked
+  // The agent's own file: pending (restarting to apply), committed,
+  // rolled_back (it could not register with it), or "" for the sidecars.
+  string state = 13;
+  map<string, string> info = 14;
+}

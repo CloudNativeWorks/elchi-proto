@@ -6,6 +6,8 @@ option go_package = "github.com/CloudNativeWorks/elchi-proto/client";
 
 import "client/request.proto";
 import "client/response.proto";
+import "client/component_config.proto";
+import "client/component_update.proto";
 import "client/identity.proto";
 import "client/register.proto";
 import "client/commands.proto";
@@ -71,6 +73,8 @@ message Command {
     RequestAppliance appliance = 26;
     RequestHA ha = 27;
     RequestShieldCrs shield_crs = 28;
+    RequestComponentConfig component_config = 29;
+    RequestComponentUpdate component_update = 30;
   }
 }
 
@@ -100,5 +104,7 @@ message CommandResponse {
     ResponseAppliance appliance = 26;
     ResponseHA ha = 27;
     ResponseShieldCrs shield_crs = 28;
+    ResponseComponentConfig component_config = 29;
+    ResponseComponentUpdate component_update = 30;
   }
 }

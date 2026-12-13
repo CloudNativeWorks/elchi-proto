@@ -149,3 +149,7 @@ message ApplianceStatus {
   repeated string unavailable = 17;           // sections that could not be read, "firewall: <why>"
   map<string, string> info = 18;              // further facts; the UI shows keys it does not know
 }
+
+// ---- moving one component (agent, WAF, AI gateway) from the control plane --
+//
+

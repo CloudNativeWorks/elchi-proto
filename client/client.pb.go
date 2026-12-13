@@ -179,6 +179,8 @@ type Command struct {
 	//	*Command_Appliance
 	//	*Command_Ha
 	//	*Command_ShieldCrs
+	//	*Command_ComponentConfig
+	//	*Command_ComponentUpdate
 	Payload       isCommand_Payload `protobuf_oneof:"payload"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -420,6 +422,24 @@ func (x *Command) GetShieldCrs() *RequestShieldCrs {
 	return nil
 }
 
+func (x *Command) GetComponentConfig() *RequestComponentConfig {
+	if x != nil {
+		if x, ok := x.Payload.(*Command_ComponentConfig); ok {
+			return x.ComponentConfig
+		}
+	}
+	return nil
+}
+
+func (x *Command) GetComponentUpdate() *RequestComponentUpdate {
+	if x != nil {
+		if x, ok := x.Payload.(*Command_ComponentUpdate); ok {
+			return x.ComponentUpdate
+		}
+	}
+	return nil
+}
+
 type isCommand_Payload interface {
 	isCommand_Payload()
 }
@@ -500,6 +520,14 @@ type Command_ShieldCrs struct {
 	ShieldCrs *RequestShieldCrs `protobuf:"bytes,28,opt,name=shield_crs,json=shieldCrs,proto3,oneof"`
 }
 
+type Command_ComponentConfig struct {
+	ComponentConfig *RequestComponentConfig `protobuf:"bytes,29,opt,name=component_config,json=componentConfig,proto3,oneof"`
+}
+
+type Command_ComponentUpdate struct {
+	ComponentUpdate *RequestComponentUpdate `protobuf:"bytes,30,opt,name=component_update,json=componentUpdate,proto3,oneof"`
+}
+
 func (*Command_Deploy) isCommand_Payload() {}
 
 func (*Command_Service) isCommand_Payload() {}
@@ -538,6 +566,10 @@ func (*Command_Ha) isCommand_Payload() {}
 
 func (*Command_ShieldCrs) isCommand_Payload() {}
 
+func (*Command_ComponentConfig) isCommand_Payload() {}
+
+func (*Command_ComponentUpdate) isCommand_Payload() {}
+
 // CommandResponse represents the response to a command
 type CommandResponse struct {
 	state     protoimpl.MessageState `protogen:"open.v1"`
@@ -566,6 +598,8 @@ type CommandResponse struct {
 	//	*CommandResponse_Appliance
 	//	*CommandResponse_Ha
 	//	*CommandResponse_ShieldCrs
+	//	*CommandResponse_ComponentConfig
+	//	*CommandResponse_ComponentUpdate
 	Result        isCommandResponse_Result `protobuf_oneof:"result"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -807,6 +841,24 @@ func (x *CommandResponse) GetShieldCrs() *ResponseShieldCrs {
 	return nil
 }
 
+func (x *CommandResponse) GetComponentConfig() *ResponseComponentConfig {
+	if x != nil {
+		if x, ok := x.Result.(*CommandResponse_ComponentConfig); ok {
+			return x.ComponentConfig
+		}
+	}
+	return nil
+}
+
+func (x *CommandResponse) GetComponentUpdate() *ResponseComponentUpdate {
+	if x != nil {
+		if x, ok := x.Result.(*CommandResponse_ComponentUpdate); ok {
+			return x.ComponentUpdate
+		}
+	}
+	return nil
+}
+
 type isCommandResponse_Result interface {
 	isCommandResponse_Result()
 }
@@ -887,6 +939,14 @@ type CommandResponse_ShieldCrs struct {
 	ShieldCrs *ResponseShieldCrs `protobuf:"bytes,28,opt,name=shield_crs,json=shieldCrs,proto3,oneof"`
 }
 
+type CommandResponse_ComponentConfig struct {
+	ComponentConfig *ResponseComponentConfig `protobuf:"bytes,29,opt,name=component_config,json=componentConfig,proto3,oneof"`
+}
+
+type CommandResponse_ComponentUpdate struct {
+	ComponentUpdate *ResponseComponentUpdate `protobuf:"bytes,30,opt,name=component_update,json=componentUpdate,proto3,oneof"`
+}
+
 func (*CommandResponse_Deploy) isCommandResponse_Result() {}
 
 func (*CommandResponse_Service) isCommandResponse_Result() {}
@@ -925,11 +985,15 @@ func (*CommandResponse_Ha) isCommandResponse_Result() {}
 
 func (*CommandResponse_ShieldCrs) isCommandResponse_Result() {}
 
+func (*CommandResponse_ComponentConfig) isCommandResponse_Result() {}
+
+func (*CommandResponse_ComponentUpdate) isCommandResponse_Result() {}
+
 var File_client_client_proto protoreflect.FileDescriptor
 
 const file_client_client_proto_rawDesc = "" +
 	"\n" +
-	"\x13client/client.proto\x12\x06client\x1a\x14client/request.proto\x1a\x15client/response.proto\x1a\x15client/identity.proto\x1a\x15client/register.proto\x1a\x15client/commands.proto\x1a\x18client/subcommands.proto\x1a\x0fclient/ha.proto\"t\n" +
+	"\x13client/client.proto\x12\x06client\x1a\x14client/request.proto\x1a\x15client/response.proto\x1a\x1dclient/component_config.proto\x1a\x1dclient/component_update.proto\x1a\x15client/identity.proto\x1a\x15client/register.proto\x1a\x15client/commands.proto\x1a\x18client/subcommands.proto\x1a\x0fclient/ha.proto\"t\n" +
 	"\vPingRequest\x12\x1c\n" +
 	"\ttimestamp\x18\x01 \x01(\x03R\ttimestamp\x12\x1b\n" +
 	"\tclient_id\x18\x02 \x01(\tR\bclientId\x12*\n" +
@@ -938,7 +1002,7 @@ const file_client_client_proto_rawDesc = "" +
 	"\x10client_timestamp\x18\x01 \x01(\x03R\x0fclientTimestamp\x12)\n" +
 	"\x10server_timestamp\x18\x02 \x01(\x03R\x0fserverTimestamp\x12\x18\n" +
 	"\amessage\x18\x03 \x01(\tR\amessage\x12\x18\n" +
-	"\asuccess\x18\x04 \x01(\bR\asuccess\"\xff\t\n" +
+	"\asuccess\x18\x04 \x01(\bR\asuccess\"\x99\v\n" +
 	"\aCommand\x12,\n" +
 	"\bidentity\x18\x01 \x01(\v2\x10.client.IdentityR\bidentity\x12\x1d\n" +
 	"\n" +
@@ -969,8 +1033,10 @@ const file_client_client_proto_rawDesc = "" +
 	"\tappliance\x18\x1a \x01(\v2\x18.client.RequestApplianceH\x00R\tappliance\x12#\n" +
 	"\x02ha\x18\x1b \x01(\v2\x11.client.RequestHAH\x00R\x02ha\x129\n" +
 	"\n" +
-	"shield_crs\x18\x1c \x01(\v2\x18.client.RequestShieldCrsH\x00R\tshieldCrsB\t\n" +
-	"\apayload\"\xed\t\n" +
+	"shield_crs\x18\x1c \x01(\v2\x18.client.RequestShieldCrsH\x00R\tshieldCrs\x12K\n" +
+	"\x10component_config\x18\x1d \x01(\v2\x1e.client.RequestComponentConfigH\x00R\x0fcomponentConfig\x12K\n" +
+	"\x10component_update\x18\x1e \x01(\v2\x1e.client.RequestComponentUpdateH\x00R\x0fcomponentUpdateB\t\n" +
+	"\apayload\"\x89\v\n" +
 	"\x0fCommandResponse\x12,\n" +
 	"\bidentity\x18\x01 \x01(\v2\x10.client.IdentityR\bidentity\x12\x1d\n" +
 	"\n" +
@@ -1001,7 +1067,9 @@ const file_client_client_proto_rawDesc = "" +
 	"\tappliance\x18\x1a \x01(\v2\x19.client.ResponseApplianceH\x00R\tappliance\x12$\n" +
 	"\x02ha\x18\x1b \x01(\v2\x12.client.ResponseHAH\x00R\x02ha\x12:\n" +
 	"\n" +
-	"shield_crs\x18\x1c \x01(\v2\x19.client.ResponseShieldCrsH\x00R\tshieldCrsB\b\n" +
+	"shield_crs\x18\x1c \x01(\v2\x19.client.ResponseShieldCrsH\x00R\tshieldCrs\x12L\n" +
+	"\x10component_config\x18\x1d \x01(\v2\x1f.client.ResponseComponentConfigH\x00R\x0fcomponentConfig\x12L\n" +
+	"\x10component_update\x18\x1e \x01(\v2\x1f.client.ResponseComponentUpdateH\x00R\x0fcomponentUpdateB\b\n" +
 	"\x06result2\x8e\x02\n" +
 	"\x0eCommandService\x12?\n" +
 	"\bRegister\x12\x17.client.RegisterRequest\x1a\x18.client.RegisterResponse\"\x00\x12E\n" +
@@ -1051,29 +1119,33 @@ var file_client_client_proto_goTypes = []any{
 	(*RequestAppliance)(nil),        // 24: client.RequestAppliance
 	(*RequestHA)(nil),               // 25: client.RequestHA
 	(*RequestShieldCrs)(nil),        // 26: client.RequestShieldCrs
-	(*ResponseDeploy)(nil),          // 27: client.ResponseDeploy
-	(*ResponseService)(nil),         // 28: client.ResponseService
-	(*ResponseUpdateBootstrap)(nil), // 29: client.ResponseUpdateBootstrap
-	(*ResponseEnvoyAdmin)(nil),      // 30: client.ResponseEnvoyAdmin
-	(*ResponseUnDeploy)(nil),        // 31: client.ResponseUnDeploy
-	(*ResponseGeneralLog)(nil),      // 32: client.ResponseGeneralLog
-	(*ResponseClientStats)(nil),     // 33: client.ResponseClientStats
-	(*ResponseNetwork)(nil),         // 34: client.ResponseNetwork
-	(*ResponseFrr)(nil),             // 35: client.ResponseFrr
-	(*ResponseEnvoyVersion)(nil),    // 36: client.ResponseEnvoyVersion
-	(*ResponseWafVersion)(nil),      // 37: client.ResponseWafVersion
-	(*ResponseFilebeat)(nil),        // 38: client.ResponseFilebeat
-	(*ResponseRsyslog)(nil),         // 39: client.ResponseRsyslog
-	(*ResponseUpgradeListener)(nil), // 40: client.ResponseUpgradeListener
-	(*ResponseShield)(nil),          // 41: client.ResponseShield
-	(*ResponseAIGateway)(nil),       // 42: client.ResponseAIGateway
-	(*ResponseAppliance)(nil),       // 43: client.ResponseAppliance
-	(*ResponseHA)(nil),              // 44: client.ResponseHA
-	(*ResponseShieldCrs)(nil),       // 45: client.ResponseShieldCrs
-	(*RegisterRequest)(nil),         // 46: client.RegisterRequest
-	(*UnregisterRequest)(nil),       // 47: client.UnregisterRequest
-	(*RegisterResponse)(nil),        // 48: client.RegisterResponse
-	(*UnregisterResponse)(nil),      // 49: client.UnregisterResponse
+	(*RequestComponentConfig)(nil),  // 27: client.RequestComponentConfig
+	(*RequestComponentUpdate)(nil),  // 28: client.RequestComponentUpdate
+	(*ResponseDeploy)(nil),          // 29: client.ResponseDeploy
+	(*ResponseService)(nil),         // 30: client.ResponseService
+	(*ResponseUpdateBootstrap)(nil), // 31: client.ResponseUpdateBootstrap
+	(*ResponseEnvoyAdmin)(nil),      // 32: client.ResponseEnvoyAdmin
+	(*ResponseUnDeploy)(nil),        // 33: client.ResponseUnDeploy
+	(*ResponseGeneralLog)(nil),      // 34: client.ResponseGeneralLog
+	(*ResponseClientStats)(nil),     // 35: client.ResponseClientStats
+	(*ResponseNetwork)(nil),         // 36: client.ResponseNetwork
+	(*ResponseFrr)(nil),             // 37: client.ResponseFrr
+	(*ResponseEnvoyVersion)(nil),    // 38: client.ResponseEnvoyVersion
+	(*ResponseWafVersion)(nil),      // 39: client.ResponseWafVersion
+	(*ResponseFilebeat)(nil),        // 40: client.ResponseFilebeat
+	(*ResponseRsyslog)(nil),         // 41: client.ResponseRsyslog
+	(*ResponseUpgradeListener)(nil), // 42: client.ResponseUpgradeListener
+	(*ResponseShield)(nil),          // 43: client.ResponseShield
+	(*ResponseAIGateway)(nil),       // 44: client.ResponseAIGateway
+	(*ResponseAppliance)(nil),       // 45: client.ResponseAppliance
+	(*ResponseHA)(nil),              // 46: client.ResponseHA
+	(*ResponseShieldCrs)(nil),       // 47: client.ResponseShieldCrs
+	(*ResponseComponentConfig)(nil), // 48: client.ResponseComponentConfig
+	(*ResponseComponentUpdate)(nil), // 49: client.ResponseComponentUpdate
+	(*RegisterRequest)(nil),         // 50: client.RegisterRequest
+	(*UnregisterRequest)(nil),       // 51: client.UnregisterRequest
+	(*RegisterResponse)(nil),        // 52: client.RegisterResponse
+	(*UnregisterResponse)(nil),      // 53: client.UnregisterResponse
 }
 var file_client_client_proto_depIdxs = []int32{
 	4,  // 0: client.PingRequest.ha_state:type_name -> client.HaState
@@ -1099,39 +1171,43 @@ var file_client_client_proto_depIdxs = []int32{
 	24, // 20: client.Command.appliance:type_name -> client.RequestAppliance
 	25, // 21: client.Command.ha:type_name -> client.RequestHA
 	26, // 22: client.Command.shield_crs:type_name -> client.RequestShieldCrs
-	5,  // 23: client.CommandResponse.identity:type_name -> client.Identity
-	27, // 24: client.CommandResponse.deploy:type_name -> client.ResponseDeploy
-	28, // 25: client.CommandResponse.service:type_name -> client.ResponseService
-	29, // 26: client.CommandResponse.update_bootstrap:type_name -> client.ResponseUpdateBootstrap
-	30, // 27: client.CommandResponse.envoy_admin:type_name -> client.ResponseEnvoyAdmin
-	31, // 28: client.CommandResponse.undeploy:type_name -> client.ResponseUnDeploy
-	32, // 29: client.CommandResponse.general_log:type_name -> client.ResponseGeneralLog
-	33, // 30: client.CommandResponse.client_stats:type_name -> client.ResponseClientStats
-	34, // 31: client.CommandResponse.network:type_name -> client.ResponseNetwork
-	35, // 32: client.CommandResponse.frr:type_name -> client.ResponseFrr
-	36, // 33: client.CommandResponse.envoy_version:type_name -> client.ResponseEnvoyVersion
-	37, // 34: client.CommandResponse.waf_version:type_name -> client.ResponseWafVersion
-	38, // 35: client.CommandResponse.filebeat:type_name -> client.ResponseFilebeat
-	39, // 36: client.CommandResponse.rsyslog:type_name -> client.ResponseRsyslog
-	40, // 37: client.CommandResponse.upgrade_listener:type_name -> client.ResponseUpgradeListener
-	41, // 38: client.CommandResponse.shield:type_name -> client.ResponseShield
-	42, // 39: client.CommandResponse.ai_gateway:type_name -> client.ResponseAIGateway
-	43, // 40: client.CommandResponse.appliance:type_name -> client.ResponseAppliance
-	44, // 41: client.CommandResponse.ha:type_name -> client.ResponseHA
-	45, // 42: client.CommandResponse.shield_crs:type_name -> client.ResponseShieldCrs
-	46, // 43: client.CommandService.Register:input_type -> client.RegisterRequest
-	47, // 44: client.CommandService.Unregister:input_type -> client.UnregisterRequest
-	3,  // 45: client.CommandService.CommandStream:input_type -> client.CommandResponse
-	0,  // 46: client.CommandService.Ping:input_type -> client.PingRequest
-	48, // 47: client.CommandService.Register:output_type -> client.RegisterResponse
-	49, // 48: client.CommandService.Unregister:output_type -> client.UnregisterResponse
-	2,  // 49: client.CommandService.CommandStream:output_type -> client.Command
-	1,  // 50: client.CommandService.Ping:output_type -> client.PingResponse
-	47, // [47:51] is the sub-list for method output_type
-	43, // [43:47] is the sub-list for method input_type
-	43, // [43:43] is the sub-list for extension type_name
-	43, // [43:43] is the sub-list for extension extendee
-	0,  // [0:43] is the sub-list for field type_name
+	27, // 23: client.Command.component_config:type_name -> client.RequestComponentConfig
+	28, // 24: client.Command.component_update:type_name -> client.RequestComponentUpdate
+	5,  // 25: client.CommandResponse.identity:type_name -> client.Identity
+	29, // 26: client.CommandResponse.deploy:type_name -> client.ResponseDeploy
+	30, // 27: client.CommandResponse.service:type_name -> client.ResponseService
+	31, // 28: client.CommandResponse.update_bootstrap:type_name -> client.ResponseUpdateBootstrap
+	32, // 29: client.CommandResponse.envoy_admin:type_name -> client.ResponseEnvoyAdmin
+	33, // 30: client.CommandResponse.undeploy:type_name -> client.ResponseUnDeploy
+	34, // 31: client.CommandResponse.general_log:type_name -> client.ResponseGeneralLog
+	35, // 32: client.CommandResponse.client_stats:type_name -> client.ResponseClientStats
+	36, // 33: client.CommandResponse.network:type_name -> client.ResponseNetwork
+	37, // 34: client.CommandResponse.frr:type_name -> client.ResponseFrr
+	38, // 35: client.CommandResponse.envoy_version:type_name -> client.ResponseEnvoyVersion
+	39, // 36: client.CommandResponse.waf_version:type_name -> client.ResponseWafVersion
+	40, // 37: client.CommandResponse.filebeat:type_name -> client.ResponseFilebeat
+	41, // 38: client.CommandResponse.rsyslog:type_name -> client.ResponseRsyslog
+	42, // 39: client.CommandResponse.upgrade_listener:type_name -> client.ResponseUpgradeListener
+	43, // 40: client.CommandResponse.shield:type_name -> client.ResponseShield
+	44, // 41: client.CommandResponse.ai_gateway:type_name -> client.ResponseAIGateway
+	45, // 42: client.CommandResponse.appliance:type_name -> client.ResponseAppliance
+	46, // 43: client.CommandResponse.ha:type_name -> client.ResponseHA
+	47, // 44: client.CommandResponse.shield_crs:type_name -> client.ResponseShieldCrs
+	48, // 45: client.CommandResponse.component_config:type_name -> client.ResponseComponentConfig
+	49, // 46: client.CommandResponse.component_update:type_name -> client.ResponseComponentUpdate
+	50, // 47: client.CommandService.Register:input_type -> client.RegisterRequest
+	51, // 48: client.CommandService.Unregister:input_type -> client.UnregisterRequest
+	3,  // 49: client.CommandService.CommandStream:input_type -> client.CommandResponse
+	0,  // 50: client.CommandService.Ping:input_type -> client.PingRequest
+	52, // 51: client.CommandService.Register:output_type -> client.RegisterResponse
+	53, // 52: client.CommandService.Unregister:output_type -> client.UnregisterResponse
+	2,  // 53: client.CommandService.CommandStream:output_type -> client.Command
+	1,  // 54: client.CommandService.Ping:output_type -> client.PingResponse
+	51, // [51:55] is the sub-list for method output_type
+	47, // [47:51] is the sub-list for method input_type
+	47, // [47:47] is the sub-list for extension type_name
+	47, // [47:47] is the sub-list for extension extendee
+	0,  // [0:47] is the sub-list for field type_name
 }
 
 func init() { file_client_client_proto_init() }
@@ -1141,6 +1217,8 @@ func file_client_client_proto_init() {
 	}
 	file_client_request_proto_init()
 	file_client_response_proto_init()
+	file_client_component_config_proto_init()
+	file_client_component_update_proto_init()
 	file_client_identity_proto_init()
 	file_client_register_proto_init()
 	file_client_commands_proto_init()
@@ -1166,6 +1244,8 @@ func file_client_client_proto_init() {
 		(*Command_Appliance)(nil),
 		(*Command_Ha)(nil),
 		(*Command_ShieldCrs)(nil),
+		(*Command_ComponentConfig)(nil),
+		(*Command_ComponentUpdate)(nil),
 	}
 	file_client_client_proto_msgTypes[3].OneofWrappers = []any{
 		(*CommandResponse_Deploy)(nil),
@@ -1187,6 +1267,8 @@ func file_client_client_proto_init() {
 		(*CommandResponse_Appliance)(nil),
 		(*CommandResponse_Ha)(nil),
 		(*CommandResponse_ShieldCrs)(nil),
+		(*CommandResponse_ComponentConfig)(nil),
+		(*CommandResponse_ComponentUpdate)(nil),
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{

@@ -1,0 +1,62 @@
+syntax = "proto3";
+
+package client;
+
+option go_package = "github.com/CloudNativeWorks/elchi-proto/client";
+
+// COMPONENT_UPDATE: install or reset one edge component's binary — the agent
+// itself (elchi-client), elchi-shield, elchi-ai-gateway — on Elchi OS and on
+// a plain Linux host alike. The box's own installer (elchi-component: the
+// signed release index, the sha256, elchi-shield's validate before the swap,
+// restart, a health hold, the previous binary put back on failure) runs as a
+// root oneshot the agent starts (elchi-component-request@<id>.service); the
+// agent only starts it and reads its result. A request is identified by a
+// 32-hex request_id the control plane chooses, so a request the agent's own
+// restart interrupted can still be read afterwards.
+
+enum ComponentUpdateState {
+  COMPONENT_UPDATE_STATE_UNSPECIFIED = 0;
+  COMPONENT_UPDATE_RUNNING = 1;
+  COMPONENT_UPDATE_READY = 2;   // finished (exit 0)
+  COMPONENT_UPDATE_FAILED = 3;  // see exit_code / message
+}
+
+// One version the signed release index offers for a component.
+message ComponentOffer {
+  string version = 1;
+  string date = 2;
+  bool bundled = 3;    // Elchi OS: the version the running release ships
+  bool installed = 4;  // the version on the box now
+}
+
+// RequestComponentUpdate: LIST_COMPONENT_OFFERS (component), UPDATE_COMPONENT
+// (request_id, component, action, version), GET_COMPONENT_UPDATE (request_id).
+message RequestComponentUpdate {
+  string request_id = 1;  // 32 lowercase hex, chosen by the control plane
+  string component = 2;   // elchi-client | elchi-shield | elchi-ai-gateway
+  string action = 3;      // UPDATE: install | reset
+  string version = 4;     // install: vX.Y.Z
+}
+
+message ComponentUpdate {
+  string request_id = 1;
+  string component = 2;
+  string action = 3;      // list | install | reset
+  string version = 4;     // install: the version asked for
+  ComponentUpdateState state = 5;
+  int32 exit_code = 6;    // elchi-component's (0 ok, 2 usage, 3 verification, 4 not applicable, 5 resources, 6 busy, 7 failed and put back)
+  string message = 7;     // its last line
+  string from_version = 8;
+  string to_version = 9;
+  bool rolled_back = 10;
+  string started_at = 11;  // RFC 3339
+  string finished_at = 12;
+  repeated ComponentOffer offers = 13;  // list
+}
+
+message ResponseComponentUpdate {
+  bool supported = 1;  // false: the box has no elchi-component installer (needs a one-time elchi-install.sh --upgrade, or an Elchi OS release that ships it)
+  string message = 2;
+  ComponentUpdate update = 3;
+  string platform = 4;  // elchi-os | linux
+}

@@ -50,6 +50,14 @@ enum CommandType {
   // SHIELD_CRS — elchi-shield OWASP CRS bundle download/listing on the edge
   // (versioned like ENVOY_VERSION: GET_VERSIONS / SET_VERSION)
   SHIELD_CRS = 86;
+  // COMPONENT_CONFIG — the process config files of the agent, elchi-shield and
+  // elchi-ai-gateway: read masked, patch in place, restart, put back on failure
+  // (component_config.proto)
+  COMPONENT_CONFIG = 87;
+  // COMPONENT_UPDATE — install or reset the binary of the agent, elchi-shield
+  // or elchi-ai-gateway through the box's own installer, on Elchi OS and plain
+  // Linux (component_update.proto)
+  COMPONENT_UPDATE = 88;
 
   // APPLIANCE — the appliance OS itself (Elchi OS 0.5.0+): status, exports,
   // compliance. The 90s are the appliance-OS group.

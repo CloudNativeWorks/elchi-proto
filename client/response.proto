@@ -296,4 +296,6 @@ message ResponseAppliance {
   uint64 offset = 6;               // FETCH: where `data` starts
   bool eof = 7;                    // FETCH: `data` ends the file
   map<string, string> info = 8;
+  // 9: the component subcommands moved to COMPONENT_UPDATE (never released)
+  reserved 9;
 }

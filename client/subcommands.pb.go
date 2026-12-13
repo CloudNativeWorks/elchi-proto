@@ -78,6 +78,14 @@ const (
 	SubCommandType_SUB_HA_RESEND_GARP SubCommandType = 53
 	SubCommandType_SUB_HA_CLEAR       SubCommandType = 54 // clear flap suspension / ineligible
 	SubCommandType_SUB_HA_START_ALONE SubCommandType = 55 // skip the boot wait-for-peer
+	// COMPONENT_CONFIG (component_config.proto)
+	SubCommandType_GET_COMPONENT_CONFIG        SubCommandType = 56
+	SubCommandType_UPDATE_COMPONENT_CONFIG     SubCommandType = 57
+	SubCommandType_GET_COMPONENT_CONFIG_RESULT SubCommandType = 58 // the agent's own last update, after its restart
+	// COMPONENT_UPDATE (component_update.proto)
+	SubCommandType_LIST_COMPONENT_OFFERS SubCommandType = 59
+	SubCommandType_UPDATE_COMPONENT      SubCommandType = 60
+	SubCommandType_GET_COMPONENT_UPDATE  SubCommandType = 61
 )
 
 // Enum value maps for SubCommandType.
@@ -126,51 +134,63 @@ var (
 		53: "SUB_HA_RESEND_GARP",
 		54: "SUB_HA_CLEAR",
 		55: "SUB_HA_START_ALONE",
+		56: "GET_COMPONENT_CONFIG",
+		57: "UPDATE_COMPONENT_CONFIG",
+		58: "GET_COMPONENT_CONFIG_RESULT",
+		59: "LIST_COMPONENT_OFFERS",
+		60: "UPDATE_COMPONENT",
+		61: "GET_COMPONENT_UPDATE",
 	}
 	SubCommandType_value = map[string]int32{
-		"SUB_UNKNOWN":               0,
-		"SUB_START":                 1,
-		"SUB_STOP":                  2,
-		"SUB_RESTART":               3,
-		"SUB_RELOAD":                4,
-		"SUB_STATUS":                5,
-		"SUB_LOGS":                  6,
-		"SUB_NETPLAN_APPLY":         20,
-		"SUB_NETPLAN_GET":           21,
-		"SUB_NETPLAN_ROLLBACK":      22,
-		"SUB_ROUTE_MANAGE":          23,
-		"SUB_ROUTE_LIST":            24,
-		"SUB_POLICY_MANAGE":         25,
-		"SUB_POLICY_LIST":           26,
-		"SUB_GET_NETWORK_STATE":     27,
-		"SUB_TABLE_MANAGE":          28,
-		"SUB_TABLE_LIST":            29,
-		"UPDATE_FILEBEAT_CONFIG":    30,
-		"GET_FILEBEAT_CONFIG":       31,
-		"GET_FILEBEAT_STATUS":       32,
-		"UPDATE_RSYSLOG_CONFIG":     33,
-		"GET_RSYSLOG_CONFIG":        34,
-		"GET_RSYSLOG_STATUS":        35,
-		"UPDATE_SHIELD_CONFIG":      36,
-		"GET_SHIELD_CONFIG":         37,
-		"GET_SHIELD_STATUS":         38,
-		"UPDATE_AI_GATEWAY_CONFIG":  39,
-		"GET_AI_GATEWAY_CONFIG":     40,
-		"GET_AI_GATEWAY_STATUS":     41,
-		"GET_APPLIANCE_STATUS":      42,
-		"CREATE_APPLIANCE_ARTIFACT": 43,
-		"GET_APPLIANCE_ARTIFACT":    44,
-		"FETCH_APPLIANCE_ARTIFACT":  45,
-		"DELETE_APPLIANCE_ARTIFACT": 46,
-		"RUN_APPLIANCE_COMPLIANCE":  47,
-		"SUB_VIP_RESUME":            48,
-		"HA_CONFIGURE":              49,
-		"HA_UNCONFIGURE":            50,
-		"SUB_HA_FAILOVER":           51,
-		"SUB_HA_MAINTENANCE":        52,
-		"SUB_HA_RESEND_GARP":        53,
-		"SUB_HA_CLEAR":              54,
-		"SUB_HA_START_ALONE":        55,
+		"SUB_UNKNOWN":                 0,
+		"SUB_START":                   1,
+		"SUB_STOP":                    2,
+		"SUB_RESTART":                 3,
+		"SUB_RELOAD":                  4,
+		"SUB_STATUS":                  5,
+		"SUB_LOGS":                    6,
+		"SUB_NETPLAN_APPLY":           20,
+		"SUB_NETPLAN_GET":             21,
+		"SUB_NETPLAN_ROLLBACK":        22,
+		"SUB_ROUTE_MANAGE":            23,
+		"SUB_ROUTE_LIST":              24,
+		"SUB_POLICY_MANAGE":           25,
+		"SUB_POLICY_LIST":             26,
+		"SUB_GET_NETWORK_STATE":       27,
+		"SUB_TABLE_MANAGE":            28,
+		"SUB_TABLE_LIST":              29,
+		"UPDATE_FILEBEAT_CONFIG":      30,
+		"GET_FILEBEAT_CONFIG":         31,
+		"GET_FILEBEAT_STATUS":         32,
+		"UPDATE_RSYSLOG_CONFIG":       33,
+		"GET_RSYSLOG_CONFIG":          34,
+		"GET_RSYSLOG_STATUS":          35,
+		"UPDATE_SHIELD_CONFIG":        36,
+		"GET_SHIELD_CONFIG":           37,
+		"GET_SHIELD_STATUS":           38,
+		"UPDATE_AI_GATEWAY_CONFIG":    39,
+		"GET_AI_GATEWAY_CONFIG":       40,
+		"GET_AI_GATEWAY_STATUS":       41,
+		"GET_APPLIANCE_STATUS":        42,
+		"CREATE_APPLIANCE_ARTIFACT":   43,
+		"GET_APPLIANCE_ARTIFACT":      44,
+		"FETCH_APPLIANCE_ARTIFACT":    45,
+		"DELETE_APPLIANCE_ARTIFACT":   46,
+		"RUN_APPLIANCE_COMPLIANCE":    47,
+		"SUB_VIP_RESUME":              48,
+		"HA_CONFIGURE":                49,
+		"HA_UNCONFIGURE":              50,
+		"SUB_HA_FAILOVER":             51,
+		"SUB_HA_MAINTENANCE":          52,
+		"SUB_HA_RESEND_GARP":          53,
+		"SUB_HA_CLEAR":                54,
+		"SUB_HA_START_ALONE":          55,
+		"GET_COMPONENT_CONFIG":        56,
+		"UPDATE_COMPONENT_CONFIG":     57,
+		"GET_COMPONENT_CONFIG_RESULT": 58,
+		"LIST_COMPONENT_OFFERS":       59,
+		"UPDATE_COMPONENT":            60,
+		"GET_COMPONENT_UPDATE":        61,
 	}
 )
 
@@ -205,7 +225,7 @@ var File_client_subcommands_proto protoreflect.FileDescriptor
 
 const file_client_subcommands_proto_rawDesc = "" +
 	"\n" +
-	"\x18client/subcommands.proto\x12\x06client*\xec\a\n" +
+	"\x18client/subcommands.proto\x12\x06client*\x8f\t\n" +
 	"\x0eSubCommandType\x12\x0f\n" +
 	"\vSUB_UNKNOWN\x10\x00\x12\r\n" +
 	"\tSUB_START\x10\x01\x12\f\n" +
@@ -251,7 +271,13 @@ const file_client_subcommands_proto_rawDesc = "" +
 	"\x12SUB_HA_MAINTENANCE\x104\x12\x16\n" +
 	"\x12SUB_HA_RESEND_GARP\x105\x12\x10\n" +
 	"\fSUB_HA_CLEAR\x106\x12\x16\n" +
-	"\x12SUB_HA_START_ALONE\x107B0Z.github.com/CloudNativeWorks/elchi-proto/clientb\x06proto3"
+	"\x12SUB_HA_START_ALONE\x107\x12\x18\n" +
+	"\x14GET_COMPONENT_CONFIG\x108\x12\x1b\n" +
+	"\x17UPDATE_COMPONENT_CONFIG\x109\x12\x1f\n" +
+	"\x1bGET_COMPONENT_CONFIG_RESULT\x10:\x12\x19\n" +
+	"\x15LIST_COMPONENT_OFFERS\x10;\x12\x14\n" +
+	"\x10UPDATE_COMPONENT\x10<\x12\x18\n" +
+	"\x14GET_COMPONENT_UPDATE\x10=B0Z.github.com/CloudNativeWorks/elchi-proto/clientb\x06proto3"
 
 var (
 	file_client_subcommands_proto_rawDescOnce sync.Once

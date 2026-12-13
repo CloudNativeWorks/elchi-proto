@@ -70,4 +70,14 @@ enum SubCommandType {
   SUB_HA_RESEND_GARP = 53;
   SUB_HA_CLEAR = 54;                    // clear flap suspension / ineligible
   SUB_HA_START_ALONE = 55;              // skip the boot wait-for-peer
+
+  // COMPONENT_CONFIG (component_config.proto)
+  GET_COMPONENT_CONFIG = 56;
+  UPDATE_COMPONENT_CONFIG = 57;
+  GET_COMPONENT_CONFIG_RESULT = 58;     // the agent's own last update, after its restart
+
+  // COMPONENT_UPDATE (component_update.proto)
+  LIST_COMPONENT_OFFERS = 59;
+  UPDATE_COMPONENT = 60;
+  GET_COMPONENT_UPDATE = 61;
 }
