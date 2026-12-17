@@ -2260,8 +2260,17 @@ type BgpNeighborInfo struct {
 	NextConnectTimerDueInMsecs                     uint64                  `protobuf:"varint,45,opt,name=next_connect_timer_due_in_msecs,json=nextConnectTimerDueInMsecs,proto3" json:"next_connect_timer_due_in_msecs,omitempty"`
 	ReadThread                                     string                  `protobuf:"bytes,46,opt,name=read_thread,json=readThread,proto3" json:"read_thread,omitempty"`
 	WriteThread                                    string                  `protobuf:"bytes,47,opt,name=write_thread,json=writeThread,proto3" json:"write_thread,omitempty"`
-	unknownFields                                  protoimpl.UnknownFields
-	sizeCache                                      protoimpl.SizeCache
+	// TCP-MD5 (RFC 2385) is configured for this neighbour (FRR's
+	// authenticationEnabled): whether a password is set, not whether it matches
+	AuthenticationEnabled bool `protobuf:"varint,48,opt,name=authentication_enabled,json=authenticationEnabled,proto3" json:"authentication_enabled,omitempty"`
+	// Segments from this neighbour the kernel dropped for TCP-MD5, read from
+	// the kernel log of the last md5_window_secs (net_info_ratelimited: the
+	// counts are a lower bound). A mismatch never reaches bgpd, so FRR alone
+	// shows it as Connect / "Waiting for peer OPEN".
+	Md5Drops      []*BgpMd5Drop `protobuf:"bytes,49,rep,name=md5_drops,json=md5Drops,proto3" json:"md5_drops,omitempty"`
+	Md5WindowSecs uint32        `protobuf:"varint,50,opt,name=md5_window_secs,json=md5WindowSecs,proto3" json:"md5_window_secs,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *BgpNeighborInfo) Reset() {
@@ -2623,6 +2632,92 @@ func (x *BgpNeighborInfo) GetWriteThread() string {
 	return ""
 }
 
+func (x *BgpNeighborInfo) GetAuthenticationEnabled() bool {
+	if x != nil {
+		return x.AuthenticationEnabled
+	}
+	return false
+}
+
+func (x *BgpNeighborInfo) GetMd5Drops() []*BgpMd5Drop {
+	if x != nil {
+		return x.Md5Drops
+	}
+	return nil
+}
+
+func (x *BgpNeighborInfo) GetMd5WindowSecs() uint32 {
+	if x != nil {
+		return x.Md5WindowSecs
+	}
+	return 0
+}
+
+// BgpMd5Drop is one kind of TCP-MD5 drop the kernel logged for a neighbour.
+type BgpMd5Drop struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// not_found: this host expects MD5, the neighbour signs nothing;
+	// unexpected: the neighbour signs, this host expects no MD5;
+	// failed: both sign, the keys differ
+	Kind  string `protobuf:"bytes,1,opt,name=kind,proto3" json:"kind,omitempty"`
+	Count uint32 `protobuf:"varint,2,opt,name=count,proto3" json:"count,omitempty"`
+	// the last one, unix seconds
+	LastSeen      int64 `protobuf:"varint,3,opt,name=last_seen,json=lastSeen,proto3" json:"last_seen,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BgpMd5Drop) Reset() {
+	*x = BgpMd5Drop{}
+	mi := &file_client_frr_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BgpMd5Drop) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BgpMd5Drop) ProtoMessage() {}
+
+func (x *BgpMd5Drop) ProtoReflect() protoreflect.Message {
+	mi := &file_client_frr_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BgpMd5Drop.ProtoReflect.Descriptor instead.
+func (*BgpMd5Drop) Descriptor() ([]byte, []int) {
+	return file_client_frr_proto_rawDescGZIP(), []int{21}
+}
+
+func (x *BgpMd5Drop) GetKind() string {
+	if x != nil {
+		return x.Kind
+	}
+	return ""
+}
+
+func (x *BgpMd5Drop) GetCount() uint32 {
+	if x != nil {
+		return x.Count
+	}
+	return 0
+}
+
+func (x *BgpMd5Drop) GetLastSeen() int64 {
+	if x != nil {
+		return x.LastSeen
+	}
+	return 0
+}
+
 type BgpGracefulRestartInfo struct {
 	state         protoimpl.MessageState    `protogen:"open.v1"`
 	EndOfRibSend  map[string]bool           `protobuf:"bytes,1,rep,name=end_of_rib_send,json=endOfRibSend,proto3" json:"end_of_rib_send,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"varint,2,opt,name=value"`
@@ -2638,7 +2733,7 @@ type BgpGracefulRestartInfo struct {
 
 func (x *BgpGracefulRestartInfo) Reset() {
 	*x = BgpGracefulRestartInfo{}
-	mi := &file_client_frr_proto_msgTypes[21]
+	mi := &file_client_frr_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2650,7 +2745,7 @@ func (x *BgpGracefulRestartInfo) String() string {
 func (*BgpGracefulRestartInfo) ProtoMessage() {}
 
 func (x *BgpGracefulRestartInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_client_frr_proto_msgTypes[21]
+	mi := &file_client_frr_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2663,7 +2758,7 @@ func (x *BgpGracefulRestartInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BgpGracefulRestartInfo.ProtoReflect.Descriptor instead.
 func (*BgpGracefulRestartInfo) Descriptor() ([]byte, []int) {
-	return file_client_frr_proto_rawDescGZIP(), []int{21}
+	return file_client_frr_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *BgpGracefulRestartInfo) GetEndOfRibSend() map[string]bool {
@@ -2726,7 +2821,7 @@ type BgpGracefulRestartTimers struct {
 
 func (x *BgpGracefulRestartTimers) Reset() {
 	*x = BgpGracefulRestartTimers{}
-	mi := &file_client_frr_proto_msgTypes[22]
+	mi := &file_client_frr_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2738,7 +2833,7 @@ func (x *BgpGracefulRestartTimers) String() string {
 func (*BgpGracefulRestartTimers) ProtoMessage() {}
 
 func (x *BgpGracefulRestartTimers) ProtoReflect() protoreflect.Message {
-	mi := &file_client_frr_proto_msgTypes[22]
+	mi := &file_client_frr_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2751,7 +2846,7 @@ func (x *BgpGracefulRestartTimers) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BgpGracefulRestartTimers.ProtoReflect.Descriptor instead.
 func (*BgpGracefulRestartTimers) Descriptor() ([]byte, []int) {
-	return file_client_frr_proto_rawDescGZIP(), []int{22}
+	return file_client_frr_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *BgpGracefulRestartTimers) GetConfiguredRestartTimer() uint32 {
@@ -2799,7 +2894,7 @@ type BgpMessageStats struct {
 
 func (x *BgpMessageStats) Reset() {
 	*x = BgpMessageStats{}
-	mi := &file_client_frr_proto_msgTypes[23]
+	mi := &file_client_frr_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2811,7 +2906,7 @@ func (x *BgpMessageStats) String() string {
 func (*BgpMessageStats) ProtoMessage() {}
 
 func (x *BgpMessageStats) ProtoReflect() protoreflect.Message {
-	mi := &file_client_frr_proto_msgTypes[23]
+	mi := &file_client_frr_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2824,7 +2919,7 @@ func (x *BgpMessageStats) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BgpMessageStats.ProtoReflect.Descriptor instead.
 func (*BgpMessageStats) Descriptor() ([]byte, []int) {
-	return file_client_frr_proto_rawDescGZIP(), []int{23}
+	return file_client_frr_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *BgpMessageStats) GetDepthInq() uint32 {
@@ -2954,7 +3049,7 @@ type BgpPrefixStats struct {
 
 func (x *BgpPrefixStats) Reset() {
 	*x = BgpPrefixStats{}
-	mi := &file_client_frr_proto_msgTypes[24]
+	mi := &file_client_frr_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2966,7 +3061,7 @@ func (x *BgpPrefixStats) String() string {
 func (*BgpPrefixStats) ProtoMessage() {}
 
 func (x *BgpPrefixStats) ProtoReflect() protoreflect.Message {
-	mi := &file_client_frr_proto_msgTypes[24]
+	mi := &file_client_frr_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2979,7 +3074,7 @@ func (x *BgpPrefixStats) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BgpPrefixStats.ProtoReflect.Descriptor instead.
 func (*BgpPrefixStats) Descriptor() ([]byte, []int) {
-	return file_client_frr_proto_rawDescGZIP(), []int{24}
+	return file_client_frr_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *BgpPrefixStats) GetInboundFiltered() uint32 {
@@ -3040,7 +3135,7 @@ type BgpAddressFamilyInfo struct {
 
 func (x *BgpAddressFamilyInfo) Reset() {
 	*x = BgpAddressFamilyInfo{}
-	mi := &file_client_frr_proto_msgTypes[25]
+	mi := &file_client_frr_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3052,7 +3147,7 @@ func (x *BgpAddressFamilyInfo) String() string {
 func (*BgpAddressFamilyInfo) ProtoMessage() {}
 
 func (x *BgpAddressFamilyInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_client_frr_proto_msgTypes[25]
+	mi := &file_client_frr_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3065,7 +3160,7 @@ func (x *BgpAddressFamilyInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BgpAddressFamilyInfo.ProtoReflect.Descriptor instead.
 func (*BgpAddressFamilyInfo) Descriptor() ([]byte, []int) {
-	return file_client_frr_proto_rawDescGZIP(), []int{25}
+	return file_client_frr_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *BgpAddressFamilyInfo) GetIpv4Unicast() *BgpIpv4UnicastInfo {
@@ -3088,7 +3183,7 @@ type BgpIpv4UnicastInfo struct {
 
 func (x *BgpIpv4UnicastInfo) Reset() {
 	*x = BgpIpv4UnicastInfo{}
-	mi := &file_client_frr_proto_msgTypes[26]
+	mi := &file_client_frr_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3100,7 +3195,7 @@ func (x *BgpIpv4UnicastInfo) String() string {
 func (*BgpIpv4UnicastInfo) ProtoMessage() {}
 
 func (x *BgpIpv4UnicastInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_client_frr_proto_msgTypes[26]
+	mi := &file_client_frr_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3113,7 +3208,7 @@ func (x *BgpIpv4UnicastInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BgpIpv4UnicastInfo.ProtoReflect.Descriptor instead.
 func (*BgpIpv4UnicastInfo) Descriptor() ([]byte, []int) {
-	return file_client_frr_proto_rawDescGZIP(), []int{26}
+	return file_client_frr_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *BgpIpv4UnicastInfo) GetCommAttriSentToNbr() string {
@@ -3161,7 +3256,7 @@ type Routes struct {
 
 func (x *Routes) Reset() {
 	*x = Routes{}
-	mi := &file_client_frr_proto_msgTypes[27]
+	mi := &file_client_frr_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3173,7 +3268,7 @@ func (x *Routes) String() string {
 func (*Routes) ProtoMessage() {}
 
 func (x *Routes) ProtoReflect() protoreflect.Message {
-	mi := &file_client_frr_proto_msgTypes[27]
+	mi := &file_client_frr_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3186,7 +3281,7 @@ func (x *Routes) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Routes.ProtoReflect.Descriptor instead.
 func (*Routes) Descriptor() ([]byte, []int) {
-	return file_client_frr_proto_rawDescGZIP(), []int{27}
+	return file_client_frr_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *Routes) GetReceived() *ReceivedRoutes {
@@ -3215,7 +3310,7 @@ type ReceivedRoutes struct {
 
 func (x *ReceivedRoutes) Reset() {
 	*x = ReceivedRoutes{}
-	mi := &file_client_frr_proto_msgTypes[28]
+	mi := &file_client_frr_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3227,7 +3322,7 @@ func (x *ReceivedRoutes) String() string {
 func (*ReceivedRoutes) ProtoMessage() {}
 
 func (x *ReceivedRoutes) ProtoReflect() protoreflect.Message {
-	mi := &file_client_frr_proto_msgTypes[28]
+	mi := &file_client_frr_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3240,7 +3335,7 @@ func (x *ReceivedRoutes) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReceivedRoutes.ProtoReflect.Descriptor instead.
 func (*ReceivedRoutes) Descriptor() ([]byte, []int) {
-	return file_client_frr_proto_rawDescGZIP(), []int{28}
+	return file_client_frr_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *ReceivedRoutes) GetTotalRoutes() uint32 {
@@ -3280,7 +3375,7 @@ type RouteEntry struct {
 
 func (x *RouteEntry) Reset() {
 	*x = RouteEntry{}
-	mi := &file_client_frr_proto_msgTypes[29]
+	mi := &file_client_frr_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3292,7 +3387,7 @@ func (x *RouteEntry) String() string {
 func (*RouteEntry) ProtoMessage() {}
 
 func (x *RouteEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_client_frr_proto_msgTypes[29]
+	mi := &file_client_frr_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3305,7 +3400,7 @@ func (x *RouteEntry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RouteEntry.ProtoReflect.Descriptor instead.
 func (*RouteEntry) Descriptor() ([]byte, []int) {
-	return file_client_frr_proto_rawDescGZIP(), []int{29}
+	return file_client_frr_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *RouteEntry) GetPaths() []*Path {
@@ -3337,7 +3432,7 @@ type Path struct {
 
 func (x *Path) Reset() {
 	*x = Path{}
-	mi := &file_client_frr_proto_msgTypes[30]
+	mi := &file_client_frr_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3349,7 +3444,7 @@ func (x *Path) String() string {
 func (*Path) ProtoMessage() {}
 
 func (x *Path) ProtoReflect() protoreflect.Message {
-	mi := &file_client_frr_proto_msgTypes[30]
+	mi := &file_client_frr_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3362,7 +3457,7 @@ func (x *Path) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Path.ProtoReflect.Descriptor instead.
 func (*Path) Descriptor() ([]byte, []int) {
-	return file_client_frr_proto_rawDescGZIP(), []int{30}
+	return file_client_frr_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *Path) GetValid() bool {
@@ -3475,7 +3570,7 @@ type Nexthop struct {
 
 func (x *Nexthop) Reset() {
 	*x = Nexthop{}
-	mi := &file_client_frr_proto_msgTypes[31]
+	mi := &file_client_frr_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3487,7 +3582,7 @@ func (x *Nexthop) String() string {
 func (*Nexthop) ProtoMessage() {}
 
 func (x *Nexthop) ProtoReflect() protoreflect.Message {
-	mi := &file_client_frr_proto_msgTypes[31]
+	mi := &file_client_frr_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3500,7 +3595,7 @@ func (x *Nexthop) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Nexthop.ProtoReflect.Descriptor instead.
 func (*Nexthop) Descriptor() ([]byte, []int) {
-	return file_client_frr_proto_rawDescGZIP(), []int{31}
+	return file_client_frr_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *Nexthop) GetIp() string {
@@ -3547,7 +3642,7 @@ type AdvertisedRoutes struct {
 
 func (x *AdvertisedRoutes) Reset() {
 	*x = AdvertisedRoutes{}
-	mi := &file_client_frr_proto_msgTypes[32]
+	mi := &file_client_frr_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3559,7 +3654,7 @@ func (x *AdvertisedRoutes) String() string {
 func (*AdvertisedRoutes) ProtoMessage() {}
 
 func (x *AdvertisedRoutes) ProtoReflect() protoreflect.Message {
-	mi := &file_client_frr_proto_msgTypes[32]
+	mi := &file_client_frr_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3572,7 +3667,7 @@ func (x *AdvertisedRoutes) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AdvertisedRoutes.ProtoReflect.Descriptor instead.
 func (*AdvertisedRoutes) Descriptor() ([]byte, []int) {
-	return file_client_frr_proto_rawDescGZIP(), []int{32}
+	return file_client_frr_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *AdvertisedRoutes) GetNeighborIp() string {
@@ -3649,7 +3744,7 @@ type AdvertisedRouteEntry struct {
 
 func (x *AdvertisedRouteEntry) Reset() {
 	*x = AdvertisedRouteEntry{}
-	mi := &file_client_frr_proto_msgTypes[33]
+	mi := &file_client_frr_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3661,7 +3756,7 @@ func (x *AdvertisedRouteEntry) String() string {
 func (*AdvertisedRouteEntry) ProtoMessage() {}
 
 func (x *AdvertisedRouteEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_client_frr_proto_msgTypes[33]
+	mi := &file_client_frr_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3674,7 +3769,7 @@ func (x *AdvertisedRouteEntry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AdvertisedRouteEntry.ProtoReflect.Descriptor instead.
 func (*AdvertisedRouteEntry) Descriptor() ([]byte, []int) {
-	return file_client_frr_proto_rawDescGZIP(), []int{33}
+	return file_client_frr_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *AdvertisedRouteEntry) GetAddrPrefix() string {
@@ -3759,7 +3854,7 @@ type BgpPolicyConfig struct {
 
 func (x *BgpPolicyConfig) Reset() {
 	*x = BgpPolicyConfig{}
-	mi := &file_client_frr_proto_msgTypes[34]
+	mi := &file_client_frr_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3771,7 +3866,7 @@ func (x *BgpPolicyConfig) String() string {
 func (*BgpPolicyConfig) ProtoMessage() {}
 
 func (x *BgpPolicyConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_client_frr_proto_msgTypes[34]
+	mi := &file_client_frr_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3784,7 +3879,7 @@ func (x *BgpPolicyConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BgpPolicyConfig.ProtoReflect.Descriptor instead.
 func (*BgpPolicyConfig) Descriptor() ([]byte, []int) {
-	return file_client_frr_proto_rawDescGZIP(), []int{34}
+	return file_client_frr_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *BgpPolicyConfig) GetRouteMaps() []*BgpRouteMap {
@@ -4039,7 +4134,7 @@ const file_client_frr_proto_rawDesc = "" +
 	"\tneighbors\x18\x01 \x03(\v2'.client.ShowBgpNeighbors.NeighborsEntryR\tneighbors\x1aU\n" +
 	"\x0eNeighborsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12-\n" +
-	"\x05value\x18\x02 \x01(\v2\x17.client.BgpNeighborInfoR\x05value:\x028\x01\"\xd0\x12\n" +
+	"\x05value\x18\x02 \x01(\v2\x17.client.BgpNeighborInfoR\x05value:\x028\x01\"\xe0\x13\n" +
 	"\x0fBgpNeighborInfo\x12\x1b\n" +
 	"\tremote_as\x18\x01 \x01(\rR\bremoteAs\x12\x19\n" +
 	"\blocal_as\x18\x02 \x01(\rR\alocalAs\x12;\n" +
@@ -4094,7 +4189,15 @@ const file_client_frr_proto_rawDesc = "" +
 	"\x1fnext_connect_timer_due_in_msecs\x18- \x01(\x04R\x1anextConnectTimerDueInMsecs\x12\x1f\n" +
 	"\vread_thread\x18. \x01(\tR\n" +
 	"readThread\x12!\n" +
-	"\fwrite_thread\x18/ \x01(\tR\vwriteThread\"\xfa\x03\n" +
+	"\fwrite_thread\x18/ \x01(\tR\vwriteThread\x125\n" +
+	"\x16authentication_enabled\x180 \x01(\bR\x15authenticationEnabled\x12/\n" +
+	"\tmd5_drops\x181 \x03(\v2\x12.client.BgpMd5DropR\bmd5Drops\x12&\n" +
+	"\x0fmd5_window_secs\x182 \x01(\rR\rmd5WindowSecs\"S\n" +
+	"\n" +
+	"BgpMd5Drop\x12\x12\n" +
+	"\x04kind\x18\x01 \x01(\tR\x04kind\x12\x14\n" +
+	"\x05count\x18\x02 \x01(\rR\x05count\x12\x1b\n" +
+	"\tlast_seen\x18\x03 \x01(\x03R\blastSeen\"\xfa\x03\n" +
 	"\x16BgpGracefulRestartInfo\x12W\n" +
 	"\x0fend_of_rib_send\x18\x01 \x03(\v20.client.BgpGracefulRestartInfo.EndOfRibSendEntryR\fendOfRibSend\x12W\n" +
 	"\x0fend_of_rib_recv\x18\x02 \x03(\v20.client.BgpGracefulRestartInfo.EndOfRibRecvEntryR\fendOfRibRecv\x12\"\n" +
@@ -4271,7 +4374,7 @@ func file_client_frr_proto_rawDescGZIP() []byte {
 }
 
 var file_client_frr_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
-var file_client_frr_proto_msgTypes = make([]protoimpl.MessageInfo, 44)
+var file_client_frr_proto_msgTypes = make([]protoimpl.MessageInfo, 45)
 var file_client_frr_proto_goTypes = []any{
 	(FrrProtocolType)(0),             // 0: client.FrrProtocolType
 	(BgpOperationType)(0),            // 1: client.BgpOperationType
@@ -4297,29 +4400,30 @@ var file_client_frr_proto_goTypes = []any{
 	(*BgpPeerSummaryInfo)(nil),       // 21: client.BgpPeerSummaryInfo
 	(*ShowBgpNeighbors)(nil),         // 22: client.ShowBgpNeighbors
 	(*BgpNeighborInfo)(nil),          // 23: client.BgpNeighborInfo
-	(*BgpGracefulRestartInfo)(nil),   // 24: client.BgpGracefulRestartInfo
-	(*BgpGracefulRestartTimers)(nil), // 25: client.BgpGracefulRestartTimers
-	(*BgpMessageStats)(nil),          // 26: client.BgpMessageStats
-	(*BgpPrefixStats)(nil),           // 27: client.BgpPrefixStats
-	(*BgpAddressFamilyInfo)(nil),     // 28: client.BgpAddressFamilyInfo
-	(*BgpIpv4UnicastInfo)(nil),       // 29: client.BgpIpv4UnicastInfo
-	(*Routes)(nil),                   // 30: client.Routes
-	(*ReceivedRoutes)(nil),           // 31: client.ReceivedRoutes
-	(*RouteEntry)(nil),               // 32: client.RouteEntry
-	(*Path)(nil),                     // 33: client.Path
-	(*Nexthop)(nil),                  // 34: client.Nexthop
-	(*AdvertisedRoutes)(nil),         // 35: client.AdvertisedRoutes
-	(*AdvertisedRouteEntry)(nil),     // 36: client.AdvertisedRouteEntry
-	(*BgpPolicyConfig)(nil),          // 37: client.BgpPolicyConfig
-	nil,                              // 38: client.Ipv4UnicastSummary.PeersEntry
-	nil,                              // 39: client.ShowBgpSummary.InstancesEntry
-	nil,                              // 40: client.BgpSummaryInstance.PeersEntry
-	nil,                              // 41: client.ShowBgpNeighbors.NeighborsEntry
-	nil,                              // 42: client.BgpGracefulRestartInfo.EndOfRibSendEntry
-	nil,                              // 43: client.BgpGracefulRestartInfo.EndOfRibRecvEntry
-	nil,                              // 44: client.ReceivedRoutes.RoutesEntry
-	nil,                              // 45: client.AdvertisedRoutes.AdvertisedEntry
-	nil,                              // 46: client.BgpPolicyConfig.PolicyStatisticsEntry
+	(*BgpMd5Drop)(nil),               // 24: client.BgpMd5Drop
+	(*BgpGracefulRestartInfo)(nil),   // 25: client.BgpGracefulRestartInfo
+	(*BgpGracefulRestartTimers)(nil), // 26: client.BgpGracefulRestartTimers
+	(*BgpMessageStats)(nil),          // 27: client.BgpMessageStats
+	(*BgpPrefixStats)(nil),           // 28: client.BgpPrefixStats
+	(*BgpAddressFamilyInfo)(nil),     // 29: client.BgpAddressFamilyInfo
+	(*BgpIpv4UnicastInfo)(nil),       // 30: client.BgpIpv4UnicastInfo
+	(*Routes)(nil),                   // 31: client.Routes
+	(*ReceivedRoutes)(nil),           // 32: client.ReceivedRoutes
+	(*RouteEntry)(nil),               // 33: client.RouteEntry
+	(*Path)(nil),                     // 34: client.Path
+	(*Nexthop)(nil),                  // 35: client.Nexthop
+	(*AdvertisedRoutes)(nil),         // 36: client.AdvertisedRoutes
+	(*AdvertisedRouteEntry)(nil),     // 37: client.AdvertisedRouteEntry
+	(*BgpPolicyConfig)(nil),          // 38: client.BgpPolicyConfig
+	nil,                              // 39: client.Ipv4UnicastSummary.PeersEntry
+	nil,                              // 40: client.ShowBgpSummary.InstancesEntry
+	nil,                              // 41: client.BgpSummaryInstance.PeersEntry
+	nil,                              // 42: client.ShowBgpNeighbors.NeighborsEntry
+	nil,                              // 43: client.BgpGracefulRestartInfo.EndOfRibSendEntry
+	nil,                              // 44: client.BgpGracefulRestartInfo.EndOfRibRecvEntry
+	nil,                              // 45: client.ReceivedRoutes.RoutesEntry
+	nil,                              // 46: client.AdvertisedRoutes.AdvertisedEntry
+	nil,                              // 47: client.BgpPolicyConfig.PolicyStatisticsEntry
 }
 var file_client_frr_proto_depIdxs = []int32{
 	1,  // 0: client.RequestBgp.operation:type_name -> client.BgpOperationType
@@ -4338,9 +4442,9 @@ var file_client_frr_proto_depIdxs = []int32{
 	7,  // 13: client.ResponseBgp.summary:type_name -> client.Ipv4UnicastSummary
 	22, // 14: client.ResponseBgp.show_neighbors:type_name -> client.ShowBgpNeighbors
 	10, // 15: client.ResponseBgp.neighbor:type_name -> client.BgpNeighbor
-	37, // 16: client.ResponseBgp.policy_config:type_name -> client.BgpPolicyConfig
-	30, // 17: client.ResponseBgp.routes:type_name -> client.Routes
-	38, // 18: client.Ipv4UnicastSummary.peers:type_name -> client.Ipv4UnicastSummary.PeersEntry
+	38, // 16: client.ResponseBgp.policy_config:type_name -> client.BgpPolicyConfig
+	31, // 17: client.ResponseBgp.routes:type_name -> client.Routes
+	39, // 18: client.Ipv4UnicastSummary.peers:type_name -> client.Ipv4UnicastSummary.PeersEntry
 	9,  // 19: client.Ipv4UnicastSummary.bestPath:type_name -> client.BestPathOptions
 	11, // 20: client.BgpNeighbor.timers:type_name -> client.BgpNeighborTimers
 	12, // 21: client.BgpNeighbor.route_maps:type_name -> client.BgpNeighborRouteMaps
@@ -4350,38 +4454,39 @@ var file_client_frr_proto_depIdxs = []int32{
 	16, // 25: client.BgpRouteMap.set_actions:type_name -> client.BgpRouteMapSet
 	2,  // 26: client.BgpCommunityList.action:type_name -> client.BgpRouteMapAction
 	2,  // 27: client.BgpPrefixList.action:type_name -> client.BgpRouteMapAction
-	39, // 28: client.ShowBgpSummary.instances:type_name -> client.ShowBgpSummary.InstancesEntry
-	40, // 29: client.BgpSummaryInstance.peers:type_name -> client.BgpSummaryInstance.PeersEntry
-	41, // 30: client.ShowBgpNeighbors.neighbors:type_name -> client.ShowBgpNeighbors.NeighborsEntry
-	24, // 31: client.BgpNeighborInfo.graceful_restart_info:type_name -> client.BgpGracefulRestartInfo
-	26, // 32: client.BgpNeighborInfo.message_stats:type_name -> client.BgpMessageStats
-	27, // 33: client.BgpNeighborInfo.prefix_stats:type_name -> client.BgpPrefixStats
-	28, // 34: client.BgpNeighborInfo.address_family_info:type_name -> client.BgpAddressFamilyInfo
-	42, // 35: client.BgpGracefulRestartInfo.end_of_rib_send:type_name -> client.BgpGracefulRestartInfo.EndOfRibSendEntry
-	43, // 36: client.BgpGracefulRestartInfo.end_of_rib_recv:type_name -> client.BgpGracefulRestartInfo.EndOfRibRecvEntry
-	25, // 37: client.BgpGracefulRestartInfo.timers:type_name -> client.BgpGracefulRestartTimers
-	29, // 38: client.BgpAddressFamilyInfo.ipv4_unicast:type_name -> client.BgpIpv4UnicastInfo
-	31, // 39: client.Routes.received:type_name -> client.ReceivedRoutes
-	35, // 40: client.Routes.advertised:type_name -> client.AdvertisedRoutes
-	44, // 41: client.ReceivedRoutes.routes:type_name -> client.ReceivedRoutes.RoutesEntry
-	33, // 42: client.RouteEntry.paths:type_name -> client.Path
-	34, // 43: client.Path.nexthops:type_name -> client.Nexthop
-	45, // 44: client.AdvertisedRoutes.advertised:type_name -> client.AdvertisedRoutes.AdvertisedEntry
-	14, // 45: client.BgpPolicyConfig.route_maps:type_name -> client.BgpRouteMap
-	17, // 46: client.BgpPolicyConfig.community_lists:type_name -> client.BgpCommunityList
-	18, // 47: client.BgpPolicyConfig.prefix_lists:type_name -> client.BgpPrefixList
-	46, // 48: client.BgpPolicyConfig.policy_statistics:type_name -> client.BgpPolicyConfig.PolicyStatisticsEntry
-	8,  // 49: client.Ipv4UnicastSummary.PeersEntry.value:type_name -> client.PeerSummary
-	20, // 50: client.ShowBgpSummary.InstancesEntry.value:type_name -> client.BgpSummaryInstance
-	21, // 51: client.BgpSummaryInstance.PeersEntry.value:type_name -> client.BgpPeerSummaryInfo
-	23, // 52: client.ShowBgpNeighbors.NeighborsEntry.value:type_name -> client.BgpNeighborInfo
-	32, // 53: client.ReceivedRoutes.RoutesEntry.value:type_name -> client.RouteEntry
-	36, // 54: client.AdvertisedRoutes.AdvertisedEntry.value:type_name -> client.AdvertisedRouteEntry
-	55, // [55:55] is the sub-list for method output_type
-	55, // [55:55] is the sub-list for method input_type
-	55, // [55:55] is the sub-list for extension type_name
-	55, // [55:55] is the sub-list for extension extendee
-	0,  // [0:55] is the sub-list for field type_name
+	40, // 28: client.ShowBgpSummary.instances:type_name -> client.ShowBgpSummary.InstancesEntry
+	41, // 29: client.BgpSummaryInstance.peers:type_name -> client.BgpSummaryInstance.PeersEntry
+	42, // 30: client.ShowBgpNeighbors.neighbors:type_name -> client.ShowBgpNeighbors.NeighborsEntry
+	25, // 31: client.BgpNeighborInfo.graceful_restart_info:type_name -> client.BgpGracefulRestartInfo
+	27, // 32: client.BgpNeighborInfo.message_stats:type_name -> client.BgpMessageStats
+	28, // 33: client.BgpNeighborInfo.prefix_stats:type_name -> client.BgpPrefixStats
+	29, // 34: client.BgpNeighborInfo.address_family_info:type_name -> client.BgpAddressFamilyInfo
+	24, // 35: client.BgpNeighborInfo.md5_drops:type_name -> client.BgpMd5Drop
+	43, // 36: client.BgpGracefulRestartInfo.end_of_rib_send:type_name -> client.BgpGracefulRestartInfo.EndOfRibSendEntry
+	44, // 37: client.BgpGracefulRestartInfo.end_of_rib_recv:type_name -> client.BgpGracefulRestartInfo.EndOfRibRecvEntry
+	26, // 38: client.BgpGracefulRestartInfo.timers:type_name -> client.BgpGracefulRestartTimers
+	30, // 39: client.BgpAddressFamilyInfo.ipv4_unicast:type_name -> client.BgpIpv4UnicastInfo
+	32, // 40: client.Routes.received:type_name -> client.ReceivedRoutes
+	36, // 41: client.Routes.advertised:type_name -> client.AdvertisedRoutes
+	45, // 42: client.ReceivedRoutes.routes:type_name -> client.ReceivedRoutes.RoutesEntry
+	34, // 43: client.RouteEntry.paths:type_name -> client.Path
+	35, // 44: client.Path.nexthops:type_name -> client.Nexthop
+	46, // 45: client.AdvertisedRoutes.advertised:type_name -> client.AdvertisedRoutes.AdvertisedEntry
+	14, // 46: client.BgpPolicyConfig.route_maps:type_name -> client.BgpRouteMap
+	17, // 47: client.BgpPolicyConfig.community_lists:type_name -> client.BgpCommunityList
+	18, // 48: client.BgpPolicyConfig.prefix_lists:type_name -> client.BgpPrefixList
+	47, // 49: client.BgpPolicyConfig.policy_statistics:type_name -> client.BgpPolicyConfig.PolicyStatisticsEntry
+	8,  // 50: client.Ipv4UnicastSummary.PeersEntry.value:type_name -> client.PeerSummary
+	20, // 51: client.ShowBgpSummary.InstancesEntry.value:type_name -> client.BgpSummaryInstance
+	21, // 52: client.BgpSummaryInstance.PeersEntry.value:type_name -> client.BgpPeerSummaryInfo
+	23, // 53: client.ShowBgpNeighbors.NeighborsEntry.value:type_name -> client.BgpNeighborInfo
+	33, // 54: client.ReceivedRoutes.RoutesEntry.value:type_name -> client.RouteEntry
+	37, // 55: client.AdvertisedRoutes.AdvertisedEntry.value:type_name -> client.AdvertisedRouteEntry
+	56, // [56:56] is the sub-list for method output_type
+	56, // [56:56] is the sub-list for method input_type
+	56, // [56:56] is the sub-list for extension type_name
+	56, // [56:56] is the sub-list for extension extendee
+	0,  // [0:56] is the sub-list for field type_name
 }
 
 func init() { file_client_frr_proto_init() }
@@ -4395,7 +4500,7 @@ func file_client_frr_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_client_frr_proto_rawDesc), len(file_client_frr_proto_rawDesc)),
 			NumEnums:      3,
-			NumMessages:   44,
+			NumMessages:   45,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

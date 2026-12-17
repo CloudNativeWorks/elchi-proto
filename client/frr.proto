@@ -318,6 +318,26 @@ message BgpNeighborInfo {
   uint64 next_connect_timer_due_in_msecs = 45;
   string read_thread = 46;
   string write_thread = 47;
+  // TCP-MD5 (RFC 2385) is configured for this neighbour (FRR's
+  // authenticationEnabled): whether a password is set, not whether it matches
+  bool authentication_enabled = 48;
+  // Segments from this neighbour the kernel dropped for TCP-MD5, read from
+  // the kernel log of the last md5_window_secs (net_info_ratelimited: the
+  // counts are a lower bound). A mismatch never reaches bgpd, so FRR alone
+  // shows it as Connect / "Waiting for peer OPEN".
+  repeated BgpMd5Drop md5_drops = 49;
+  uint32 md5_window_secs = 50;
+}
+
+// BgpMd5Drop is one kind of TCP-MD5 drop the kernel logged for a neighbour.
+message BgpMd5Drop {
+  // not_found: this host expects MD5, the neighbour signs nothing;
+  // unexpected: the neighbour signs, this host expects no MD5;
+  // failed: both sign, the keys differ
+  string kind = 1;
+  uint32 count = 2;
+  // the last one, unix seconds
+  int64 last_seen = 3;
 }
 
 message BgpGracefulRestartInfo {
